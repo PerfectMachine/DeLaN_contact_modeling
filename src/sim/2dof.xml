@@ -1,0 +1,59 @@
+<mujoco model="planar_2dof_contact">
+    <compiler angle="radian" coordinate="local"/>
+    <option timestep="0.002" gravity="0 0 -9.81" integrator="RK4"/>
+
+    <visual>
+        <global offwidth="1280" offheight="720"/>
+    </visual>
+
+    <asset>
+        <texture type="2d" name="grid" builtin="checker" width="512" height="512" rgb1=".18 .21 .26" rgb2=".26 .30 .36"/>
+        <material name="grid_mat" texture="grid" texrepeat="6 6" reflectance="0.1"/>
+        <material name="base_mat" rgba="0.25 0.28 0.32 1"/>
+        <material name="joint_mat" rgba="0.75 0.78 0.82 1"/>
+        <material name="link1_mat" rgba="0.18 0.55 0.85 1"/>
+        <material name="link2_mat" rgba="0.92 0.45 0.18 1"/>
+        <material name="wall_mat" rgba="0.85 0.2 0.2 0.45"/>
+    </asset>
+
+    <worldbody>
+        <light directional="true" diffuse="0.85 0.85 0.85" specular="0.2 0.2 0.2" pos="-1 -3 4" dir="0.2 1 -1"/>
+        
+        <geom name="floor" type="plane" size="3 3 0.1" pos="0 0 0" material="grid_mat" contype="0" conaffinity="0"/>
+
+        <!-- Основание -->
+        <body name="base" pos="0 0 0">
+            <!-- Платформа основания -->
+            <geom name="base_pedestal" type="box" pos="0 0 0.06" size="0.12 0.12 0.06" material="base_mat" contype="0" conaffinity="0"/>
+            <!-- Стойка первого сочленения -->
+            <geom name="base_neck" type="box" pos="0 0 0.16" size="0.04 0.05 0.04" material="base_mat" contype="0" conaffinity="0"/>
+
+            <!-- Звено 1 -->
+            <body name="link1" pos="0 0 0.20">
+                <joint name="joint1" type="hinge" axis="0 1 0" damping="0.0" frictionloss="0.0"/>
+                <inertial pos="0 0 0.20" mass="1.5" diaginertia="0.02 0.02 0.02"/>
+                <geom name="joint1_cyl" type="cylinder" pos="0 0 0" size="0.052 0.055" euler="1.5708 0 0" material="joint_mat" contype="0" conaffinity="0"/>
+                <geom name="link1_geom" type="box" pos="0 0 0.20" size="0.032 0.038 0.20" material="link1_mat" contype="0" conaffinity="0"/>
+
+                <!-- Звено 2 -->
+                <body name="link2" pos="0 0 0.40">
+                    <joint name="joint2" type="hinge" axis="0 1 0" damping="0.0" frictionloss="0.0"/>
+                    <inertial pos="0 0 0.20" mass="1.0" diaginertia="0.015 0.015 0.015"/>
+                    <geom name="joint2_cyl" type="cylinder" pos="0 0 0" size="0.045 0.048" euler="1.5708 0 0" material="joint_mat" contype="0" conaffinity="0"/>
+                    <geom name="link2_geom" type="box" pos="0 0 0.20" size="0.026 0.032 0.20" material="link2_mat" contype="0" conaffinity="0"/>
+                    <geom name="end_effector" type="sphere" pos="0 0 0.40" size="0.032" rgba="0.95 0.85 0.2 1" contype="1" conaffinity="1" friction="0.4 0.005 0.0001"/>
+                </body>
+            </body>
+        </body>
+
+        <!-- Препятствие -->
+        <body name="contact_wall" pos="0.52 0 0.55">
+            <geom name="wall_geom" type="box" size="0.02 0.3 0.55" material="wall_mat" contype="1" conaffinity="1" solref="0.015 1.0" solimp="0.9 0.95 0.001"/>
+        </body>
+    </worldbody>
+
+    <actuator>
+        <motor name="motor1" joint="joint1" gear="1" ctrllimited="true" ctrlrange="-50 50"/>
+        <motor name="motor2" joint="joint2" gear="1" ctrllimited="true" ctrlrange="-50 50"/>
+    </actuator>
+</mujoco>

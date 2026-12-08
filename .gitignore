@@ -1,8 +1,4 @@
-venv/
-.venv/
-env/
-.env/
-
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
@@ -24,7 +20,33 @@ wheels/
 .installed.cfg
 *.egg
 
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+
+# IDE
 .vscode/
 .idea/
 *.swp
 *.swo
+
+# Data, Models, Logs (large files go to Cloud Storage)
+*.pt
+*.pth
+*.h5
+*.npz
+*.npy
+*.csv
+*.log
+runs/
+wandb/
+data/*
+!data/README.md
+models/*
+!models/README.md
+
+# OS
+.DS_Store
+Thumbs.db
